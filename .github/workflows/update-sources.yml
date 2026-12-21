@@ -21,17 +21,20 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Benchmark and update sources
+      - name: Benchmark and update VOD sources
         run: node scripts/update-sources.mjs
+
+      - name: Merge and update live TV playlist
+        run: node scripts/update-live.mjs
 
       - name: Commit and push if changed
         run: |
-          if git diff --quiet sources.json fongmi.json README.md; then
+          if git diff --quiet sources.json fongmi.json live.m3u README.md; then
             echo "No changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sources.json fongmi.json README.md
-          git commit -m "chore: weekly auto-update VOD sources ($(date -u +'%Y-%m-%d'))"
+          git add sources.json fongmi.json live.m3u README.md
+          git commit -m "chore: weekly auto-update VOD & live TV sources ($(date -u +'%Y-%m-%d'))"
           git push

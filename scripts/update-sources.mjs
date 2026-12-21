@@ -190,6 +190,8 @@ function buildReadme({ updatedAt, totalTested, totalWorking, selected, repoSlug 
 - **LibreTV（jsDelivr 国内加速）**：\`https://cdn.jsdelivr.net/gh/${slug}@main/sources.json\`
 - **FongMi 影视 / TVBox（GitHub Raw）**：\`https://raw.githubusercontent.com/${slug}/main/fongmi.json\`
 - **FongMi 影视 / TVBox（jsDelivr 国内加速）**：\`https://cdn.jsdelivr.net/gh/${slug}@main/fongmi.json\`
+- **电视直播 M3U（mytv-android，GitHub Raw）**：\`https://raw.githubusercontent.com/${slug}/main/live.m3u\`
+- **电视直播 M3U（mytv-android，jsDelivr 国内加速）**：\`https://cdn.jsdelivr.net/gh/${slug}@main/live.m3u\`
 
 ## 当前可用点播源（按延迟升序）
 
