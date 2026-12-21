@@ -34,13 +34,27 @@ function normalizeUrl(url) {
     .toLowerCase();
 }
 
-function isCleanCandidate(item) {
+function isCleanCandidate(item, blacklistKeywords = []) {
   if (!item || item.isAdult === true) return false;
   const url = String(item.url || '').trim();
   if (!/^https?:\/\//i.test(url)) return false;
   const name = String(item.name || '');
   if (ADULT_REGEX.test(name) || ADULT_REGEX.test(url)) return false;
+  if (blacklistKeywords.length > 0) {
+    const hay = `${name} ${url}`.toLowerCase();
+    if (blacklistKeywords.some((kw) => hay.includes(kw))) return false;
+  }
   return true;
+}
+
+async function loadBlacklistKeywords() {
+  try {
+    const raw = JSON.parse(await fs.readFile(path.join(ROOT, 'blacklist.json'), 'utf8'));
+    const list = Array.isArray(raw?.keywords) ? raw.keywords : [];
+    return list.map((k) => String(k || '').trim().toLowerCase()).filter(Boolean);
+  } catch {
+    return [];
+  }
 }
 
 async function fetchUpstreamCandidates() {
@@ -86,11 +100,11 @@ async function fetchUpstreamCandidates() {
   return candidates;
 }
 
-function dedupeCandidates(items) {
+function dedupeCandidates(items, blacklistKeywords = []) {
   const seen = new Set();
   const out = [];
   for (const raw of items) {
-    if (!isCleanCandidate(raw)) continue;
+    if (!isCleanCandidate(raw, blacklistKeywords)) continue;
     const url = String(raw.url).trim().replace(/\/+$/, '');
     const key = normalizeUrl(url);
     if (seen.has(key)) continue;
@@ -191,8 +205,12 @@ async function main() {
   const seedSources = Array.isArray(seed.sources) ? seed.sources : [];
   const liveSources = Array.isArray(seed.liveSources) ? seed.liveSources : [];
 
+  const blacklistKeywords = await loadBlacklistKeywords();
+  if (blacklistKeywords.length > 0) {
+    console.log(`[info] Loaded ${blacklistKeywords.length} blacklist keywords from blacklist.json`);
+  }
   const upstream = await fetchUpstreamCandidates();
-  const candidates = dedupeCandidates([...seedSources, ...upstream]);
+  const candidates = dedupeCandidates([...seedSources, ...upstream], blacklistKeywords);
   console.log(`[info] Testing ${candidates.length} deduplicated clean candidates (keyword="${TEST_KEYWORD}")...`);
 
   const results = await runPool(candidates, CONCURRENCY, testSource);
